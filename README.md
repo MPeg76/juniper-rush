@@ -2,7 +2,7 @@
 
 Corsa arcade pseudo-3D in stile anni '90 al volante di una Tesla Model Y Juniper rossa, attraverso 5 tappe a bivio.
 
-**Gioca:** https://mpeg76.github.io/peg-juniper-rush/ (oppure apri `index.html` nel browser).
+**Gioca:** https://mpeg76.github.io/juniper-rush/ (oppure apri `index.html` nel browser).
 
 ## Novità di Juniper Rush 2
 - **Supercharger con la T:** passaci sopra e la batteria torna al 100% in un colpo.
