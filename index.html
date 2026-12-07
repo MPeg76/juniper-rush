@@ -11,11 +11,13 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-r
 #nick form{background:#0a0a24;border:3px solid #ffd000;padding:18px 20px;text-align:center;font:bold 16px 'Courier New',monospace;color:#fff;max-width:92vw}
 #nick h2{margin:0 0 4px;color:#4af06a;font-size:20px}#nick p{margin:0 0 12px;color:#ffd24a}
 #nick input{font:bold 22px 'Courier New',monospace;width:11ch;padding:8px;text-transform:uppercase;text-align:center;border:2px solid #fff;background:#000;color:#ffe060;-webkit-user-select:text;user-select:text}
+#share{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);display:none;z-index:4;font:bold 16px 'Courier New',monospace;padding:12px 20px;background:#1a8a3a;color:#fff;border:2px solid #fff;cursor:pointer;min-height:44px}
 #nick button{display:block;margin:12px auto 0;font:bold 16px 'Courier New',monospace;padding:10px 22px;background:#c8102e;color:#fff;border:2px solid #fff;cursor:pointer;min-height:44px}
 </style>
 </head>
 <body>
 <canvas id="c" width="640" height="360"></canvas>
+<button id="share" type="button">📤 INVIA RECORD</button>
 <div id="nick"><form autocomplete="off"><h2>HALL OF FAME!</h2><p id="nickinfo"></p><label for="nickin">Il tuo nickname:</label><br><input id="nickin" maxlength="10" autocapitalize="characters" spellcheck="false"><button type="submit">SALVA</button></form></div>
 <script>
 'use strict';
@@ -454,15 +456,22 @@ function resetTrack(){
   G.bgTheme=THEMES.coast;G.bgPrev=null;G.bgT=9;
 }
 function initTitle(){resetTrack();state='title';speed=MAXSPEED*0.6;G.autoLane=0;G.spin=null;G.slide=0;G.msg=null;}
-function startGame(){resetTrack();state='countdown';G.cd=3;G.lastCd=4;G.time=START_TIME;score=0;battery=80;G.inv=0;G.shake=0;G.slide=0;G.spin=null;G.msg=null;G.bonus=null;G.newHi=false;G.endT=0;
+function startGame(){G.lastEntry=null;G.hofRank=-1;resetTrack();state='countdown';G.cd=3;G.lastCd=4;G.time=START_TIME;score=0;battery=80;G.inv=0;G.shake=0;G.slide=0;G.spin=null;G.msg=null;G.bonus=null;G.newHi=false;G.endT=0;
   AU.beep(false);}
 function msg(text,sub,dur){G.msg={text,sub:sub||'',t:dur||2,d:dur||2};}
 // ---------- Hall of Fame (migliori 5) ----------
-const HOF={key:'juniperRush2Hof',list:[],
-  load(){try{this.list=JSON.parse(localStorage.getItem(this.key)||'[]');}catch(e){this.list=[];}},
-  store(){try{localStorage.setItem(this.key,JSON.stringify(this.list));}catch(e){}},
+const HOF={key:'juniperRush2Hof',local:[],shared:[],list:[],
+  load(){try{this.local=JSON.parse(localStorage.getItem(this.key)||'[]');}catch(e){this.local=[];}this.merge();
+    // classifica comune: file records.json pubblicato accanto al gioco
+    fetch('records.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+      const arr=j&&Array.isArray(j.records)?j.records:[];
+      this.shared=arr.map(r=>({n:String(r.nick||'?').toUpperCase().slice(0,10),s:Math.max(0,Math.floor(+r.punti||0)),st:clamp(Math.floor(+r.tappa||1),1,5),d:String(r.data||'').slice(0,10),sh:1})).filter(r=>r.s>0);
+      this.merge();}).catch(()=>{});},
+  merge(){const seen=new Map(),all=[];for(const e of[...this.shared,...this.local]){const k=e.n+'|'+e.s;if(seen.has(k)){if(e.sh)seen.get(k).sh=1;continue;}seen.set(k,e);all.push(e);}
+    all.sort((a,b)=>b.s-a.s);this.list=all.slice(0,5);},
+  store(){try{localStorage.setItem(this.key,JSON.stringify(this.local.slice(0,20)));}catch(e){}},
   qualifies(sc){return sc>0&&(this.list.length<5||sc>this.list[this.list.length-1].s);},
-  add(n,sc,st){const e={n,s:sc,st,d:new Date().toLocaleDateString('it-IT')};this.list.push(e);this.list.sort((a,b)=>b.s-a.s);this.list=this.list.slice(0,5);this.store();return this.list.indexOf(e);}};
+  add(n,sc,st){const e={n,s:sc,st,d:new Date().toLocaleDateString('it-IT')};this.local.push(e);this.local.sort((a,b)=>b.s-a.s);this.local=this.local.slice(0,20);this.store();this.merge();G.lastEntry=e;return this.list.indexOf(e);}};
 HOF.load();
 const nickEl=document.getElementById('nick'),nickIn=document.getElementById('nickin');
 function showNick(){G.nickShown=true;document.getElementById('nickinfo').textContent=Math.floor(score)+' punti · sei tra i primi 5!';
@@ -471,6 +480,13 @@ nickEl.querySelector('form').addEventListener('submit',e=>{e.preventDefault();
   const n=(nickIn.value||'PEG').toUpperCase().replace(/[^A-Z0-9À-Ü _.-]/g,'').trim().slice(0,10)||'PEG';
   try{localStorage.setItem('juniperRush2Nick',n);}catch(_){}
   G.hofRank=HOF.add(n,Math.floor(score),stageDepth+1);G.needName=false;nickEl.style.display='none';nickIn.blur();G.endT=1;AU.pickup();});
+const shareBtn=document.getElementById('share');
+shareBtn.addEventListener('pointerdown',e=>e.stopPropagation());
+shareBtn.addEventListener('click',()=>{const e=G.lastEntry;if(!e)return;
+  const line=JSON.stringify({nick:e.n,punti:e.s,tappa:e.st,data:e.d});
+  const text='🏁 Juniper Rush 2: nuovo record di '+e.n+'! '+e.s+' punti (tappa '+e.st+'/5)\nDa aggiungere a records.json:\n'+line;
+  const copy=()=>{try{navigator.clipboard.writeText(text).then(()=>msg('RECORD COPIATO!','incollalo in un messaggio',2.5),()=>msg('COPIA NON RIUSCITA','',2));}catch(_){msg('COPIA NON RIUSCITA','',2);}};
+  if(navigator.share)navigator.share({title:'Juniper Rush 2',text}).catch(err=>{if(err&&err.name!=='AbortError')copy();});else copy();});
 function saveHi(){G.hofRank=-1;G.nickShown=false;G.needName=HOF.qualifies(Math.floor(score));if(score>hiScore){hiScore=Math.floor(score);G.newHi=true;try{localStorage.setItem('pegJuniperHi',hiScore);}catch(e){}}}
 
 // ---------- input ----------
@@ -615,6 +631,7 @@ function update(dt){
   }
   if(state==='countdown'){G.cd-=dt;const c=Math.ceil(G.cd);if(c<G.lastCd&&c>0){G.lastCd=c;AU.beep(false);}
     if(G.cd<=0){state='play';msg('VIA!','',1);AU.beep(true);G.radioT=3;}}
+  shareBtn.style.display=(state==='gameover'||state==='finish')&&!G.needName&&G.hofRank>=0&&G.lastEntry&&!HOF.shared.some(x=>x.n===G.lastEntry.n&&x.s===G.lastEntry.s)?'block':'none';
   if(state==='gameover'||state==='finish'){G.endT+=dt;if(G.needName&&!G.nickShown&&G.endT>1.3)showNick();}
   // bivio / traguardo
   if(nextChoices&&position+PLAYERZ>=forkIdx*SEG)chooseFork();
@@ -795,7 +812,8 @@ function titleScreen(){
 function drawHof(y,hl,sz){T('★ HALL OF FAME ★',W/2,y,sz,'#ffd24a','center');
   if(!HOF.list.length){T('ancora vuota: fai il primo record!',W/2,y+sz+8,sz-3,'#aaa','center');return;}
   HOF.list.forEach((e,i)=>{const yy=y+(sz+6)*(i+1)+2,col=i===hl&&((G.t*6)|0)%2?'#fff':(i===0?'#ffe060':'#9ff');
-    T((i+1)+'. '+e.n.padEnd(10,' ')+String(e.s).padStart(8,' ')+'  T'+e.st,W/2,yy,sz-2,col,'center');});}
+    T((i+1)+'. '+e.n.padEnd(10,' ')+String(e.s).padStart(8,' ')+'  T'+e.st+(e.sh?' ':'*'),W/2,yy,sz-2,col,'center');});
+  if(sz>12&&HOF.list.some(e=>!e.sh))T('* = record solo su questo dispositivo',W/2,y+(sz+6)*6+4,9,'#aaa','center');}
 function endScreen(){
   const fin=state==='finish';
   panel(30,300);
