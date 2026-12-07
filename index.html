@@ -23,7 +23,7 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-r
 'use strict';
 /* =========================================================
    JUNIPER RUSH 2  —  corsa arcade pseudo-3D in stile anni '90
-   Peg guida la sua Tesla Juniper rossa attraverso 5 tappe a bivio.
+   Una Tesla Juniper rossa attraverso 5 tappe a bivio.
    ========================================================= */
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const W=640,H=360;
@@ -92,7 +92,7 @@ SPR.lampL=mk(40,110,(g)=>{R(g,'#4a4a52',6,8,4,102);R(g,'#4a4a52',6,8,24,3);R(g,'
 SPR.lampR=mirror(SPR.lampL);
 SPR.billboard=mk(140,90,(g)=>{R(g,'#555',20,50,6,40);R(g,'#555',114,50,6,40);
   const gr=g.createLinearGradient(0,0,140,0);gr.addColorStop(0,'#c8102e');gr.addColorStop(1,'#ff6a3a');g.fillStyle=gr;g.fillRect(0,0,140,56);
-  R(g,'#fff',0,0,140,3);R(g,'#fff',0,53,140,3);gtxt(g,'PEG ⚡',70,18,20,'#fff');gtxt(g,'100% ELETTRICA',70,40,12,'#ffe');});
+  R(g,'#fff',0,0,140,3);R(g,'#fff',0,53,140,3);gtxt(g,'VOLT ⚡',70,18,20,'#fff');gtxt(g,'100% ELETTRICA',70,40,12,'#ffe');});
 SPR.sc=mk(36,70,(g)=>{rr(g,6,4,24,66,8,'#f2f2f2');R(g,'#d01a2a',6,10,24,8);R(g,'#222',11,24,14,16);
   poly(g,[19,26,14,33,18,33,16,39,22,31,18,31],'#ffd800');g.strokeStyle='#333';g.lineWidth=2;g.beginPath();g.moveTo(30,50);g.quadraticCurveTo(38,62,30,68);g.stroke();});
 SPR.scsign=mk(100,80,(g)=>{R(g,'#666',46,40,8,40);rr(g,0,0,100,44,6,'#d01a2a');rr(g,3,3,94,38,5,'#fff');rr(g,6,6,88,32,4,'#d01a2a');
@@ -138,7 +138,7 @@ for(const c of CAR_COLS){CAR_TYPES.push({img:mkCar(c,'sedan'),sp:[0.38,0.68]});}
 for(const c of['#ffffff','#d8c040','#4a6a9a'])CAR_TYPES.push({img:mkCar(c,'van'),sp:[0.33,0.55]});
 for(const c of['#c02020','#2050a0','#208040'])CAR_TYPES.push({img:mkCar(c,'truck'),sp:[0.25,0.45]});
 
-// ===== Tesla Model Y "Juniper" Ultra Red di Peg =====
+// ===== Tesla Model Y "Juniper" Ultra Red =====
 const TC={b:'#b3121f',l:'#e8384e',d:'#6a0610',h:'#ff8a96'};
 function spaced(g,s,cx,y,sp,col,size){g.font=`bold ${size}px Arial,Helvetica,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;
   const n=s.length;for(let i=0;i<n;i++)g.fillText(s[i],cx+(i-(n-1)/2)*sp,y);}
@@ -158,7 +158,7 @@ function mkTeslaRear(dir,brake){return mk(112,76,(g)=>{
   ell(g,56,72,54,4,'rgba(0,0,0,.45)');
   rr(g,7+(dir<0?2:0),50,17,24,4,'#0a0a0a');rr(g,88-(dir>0?2:0),50,17,24,4,'#0a0a0a');R(g,'#2a2a2a',10,54,11,2);R(g,'#2a2a2a',91,54,11,2);
   teslaCabin(g,o,'#0b0f16');
-  // interno: poggiatesta e Peg alla guida (guida a sinistra)
+  // interno: poggiatesta e pilota (guida a sinistra)
   rr(g,36+o,20,11,10,3,'#161b24');rr(g,65+o,20,11,10,3,'#161b24');
   circ(g,41+o,21,5,'#3a2216');R(g,'#3a2216',36+o,21,10,7);
   teslaBody(g);
@@ -247,7 +247,7 @@ const BB_DATA=[
  {l1:'CONFINE',l2:'SVIZZERA',bg:['#c8102e','#ee3a48'],fg:'#fff',ic:'swiss'},
  {l1:'VARESE',l2:'CITTÀ GIARDINO',bg:['#f6f2e2','#ffffff'],fg:'#0f6a30',ic:'garden'},
  {l1:'LAGO MAGGIORE',l2:'TI ASPETTA',bg:['#08507a','#2a9ad0'],fg:'#fff',ic:'laghi'},
- {l1:'PEG ⚡',l2:'100% ELETTRICA',bg:['#b3121f','#ff6a3a'],fg:'#fff',ic:'bolt'},
+ {l1:'JUNIPER ⚡',l2:'100% ELETTRICA',bg:['#b3121f','#ff6a3a'],fg:'#fff',ic:'bolt'},
 ];
 function bbIcon(g,ic,x,y,s){
   g.save();rr(g,x,y,s,s,5,'#fff');g.beginPath();g.rect(x+2,y+2,s-4,s-4);g.clip();
@@ -329,7 +329,7 @@ const STAGE_LEN=1700,START_TIME=60,TIME_BONUS=[0,52,50,50,50];
 
 let segments=[],cars=[],position=0,playerX=0,speed=0,skyOffset=0,curTheme=null,score=0,battery=80;
 let stageDepth=0,forkIdx=-1,finishIdx=-1,nextChoices=null,stageStart=0,state='title';
-let hiScore=0;try{hiScore=+localStorage.getItem('pegJuniperHi')||0;}catch(e){}
+let hiScore=0;try{hiScore=+localStorage.getItem('juniperRushHi')||0;}catch(e){}
 const G={t:0,time:START_TIME,shake:0,inv:0,slide:0,slideDir:0,cd:0,msg:null,flash:0,radioT:0,bgTheme:null,bgPrev:null,bgT:9,
   boost:false,steer:0,brake:false,endT:0,lowT:0,nextSpawn:0,autoLane:0,autoT:0,bonus:null,newHi:false};
 
@@ -477,7 +477,7 @@ const nickEl=document.getElementById('nick'),nickIn=document.getElementById('nic
 function showNick(){G.nickShown=true;document.getElementById('nickinfo').textContent=Math.floor(score)+' punti · sei tra i primi 5!';
   let last='';try{last=localStorage.getItem('juniperRush2Nick')||'';}catch(_){}nickIn.value=last;nickEl.style.display='flex';setTimeout(()=>{nickIn.focus();nickIn.select();},50);}
 nickEl.querySelector('form').addEventListener('submit',e=>{e.preventDefault();
-  const n=(nickIn.value||'PEG').toUpperCase().replace(/[^A-Z0-9À-Ü _.-]/g,'').trim().slice(0,10)||'PEG';
+  const n=(nickIn.value||'PILOTA').toUpperCase().replace(/[^A-Z0-9À-Ü _.-]/g,'').trim().slice(0,10)||'PILOTA';
   try{localStorage.setItem('juniperRush2Nick',n);}catch(_){}
   G.hofRank=HOF.add(n,Math.floor(score),stageDepth+1);G.needName=false;nickEl.style.display='none';nickIn.blur();G.endT=1;AU.pickup();});
 const shareBtn=document.getElementById('share');
@@ -487,7 +487,7 @@ shareBtn.addEventListener('click',()=>{const e=G.lastEntry;if(!e)return;
   const text='🏁 Juniper Rush 2: nuovo record di '+e.n+'! '+e.s+' punti (tappa '+e.st+'/5)\nDa aggiungere a records.json:\n'+line;
   const copy=()=>{try{navigator.clipboard.writeText(text).then(()=>msg('RECORD COPIATO!','incollalo in un messaggio',2.5),()=>msg('COPIA NON RIUSCITA','',2));}catch(_){msg('COPIA NON RIUSCITA','',2);}};
   if(navigator.share)navigator.share({title:'Juniper Rush 2',text}).catch(err=>{if(err&&err.name!=='AbortError')copy();});else copy();});
-function saveHi(){G.hofRank=-1;G.nickShown=false;G.needName=HOF.qualifies(Math.floor(score));if(score>hiScore){hiScore=Math.floor(score);G.newHi=true;try{localStorage.setItem('pegJuniperHi',hiScore);}catch(e){}}}
+function saveHi(){G.hofRank=-1;G.nickShown=false;G.needName=HOF.qualifies(Math.floor(score));if(score>hiScore){hiScore=Math.floor(score);G.newHi=true;try{localStorage.setItem('juniperRushHi',hiScore);}catch(e){}}}
 
 // ---------- input ----------
 const K={};
@@ -765,7 +765,7 @@ function T(s,x,y,size,col,al){ctx.font=`bold ${size}px "Courier New",monospace`;
 function hud(pseg){
   T('TEMPO',14,8,10,'#ffd24a');
   const warn=G.time<10&&((G.t*4)|0)%2;T(String(Math.ceil(G.time)).padStart(2,'0'),14,19,30,warn?'#ff3030':'#ffe060');
-  T('PEG · JUNIPER',14,52,9,'#ff6a7a');
+  T('TESLA JUNIPER',14,52,9,'#ff6a7a');
   T('TAPPA '+(stageDepth+1)+'/5',W/2,8,12,'#fff','center');T(pseg.theme.name,W/2,23,10,'#8ff','center');
   const endIdx=nextChoices?forkIdx:(finishIdx>0?finishIdx:forkIdx);
   const prog=clamp(((position+PLAYERZ)/SEG-stageStart)/Math.max(1,endIdx-stageStart),0,1);
@@ -790,9 +790,9 @@ function panel(y,h){ctx.fillStyle='rgba(0,0,20,.72)';ctx.fillRect(60,y,W-120,h);
 function titleScreen(){
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,0,W,H);
   const g=ctx.createLinearGradient(0,30,0,100);g.addColorStop(0,'#fff6a0');g.addColorStop(0.5,'#ff5a3a');g.addColorStop(1,'#c8102e');
-  ctx.font='bold 64px "Courier New",monospace';ctx.textAlign='center';ctx.textBaseline='top';
-  ctx.fillStyle='#000';ctx.fillText('PEG',W/2+4,30);ctx.fillStyle=g;ctx.fillText('PEG',W/2,26);
-  T('JUNIPER  RUSH  2',W/2,92,22,'#fff','center');
+  ctx.font='bold 60px "Courier New",monospace';ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillStyle='#000';ctx.fillText('JUNIPER',W/2+4,30);ctx.fillStyle=g;ctx.fillText('JUNIPER',W/2,26);
+  T('R U S H   2',W/2,92,22,'#fff','center');
   T('la grande corsa elettrica',W/2,118,11,'#ffd0d8','center');
   panel(146,112);
   T('RADIO',W/2,154,10,'#ffd24a','center');
@@ -817,7 +817,7 @@ function drawHof(y,hl,sz){T('★ HALL OF FAME ★',W/2,y,sz,'#ffd24a','center');
 function endScreen(){
   const fin=state==='finish';
   panel(30,300);
-  T(fin?'TRAGUARDO! GRANDE, PEG!':'TEMPO SCADUTO!',W/2,40,22,fin?'#4af06a':'#ff4040','center');
+  T(fin?'TRAGUARDO! GRANDE!':'TEMPO SCADUTO!',W/2,40,22,fin?'#4af06a':'#ff4040','center');
   if(fin&&G.bonus)T('BONUS TEMPO '+G.bonus.tb+'  ·  BONUS BATTERIA '+G.bonus.bb,W/2,70,11,'#fff','center');
   else T('Tappa raggiunta: '+(stageDepth+1)+'/5',W/2,70,11,'#fff','center');
   T('PUNTI  '+Math.floor(score),W/2,88,20,'#ffe060','center');
@@ -835,7 +835,7 @@ function render(){
   ctx.restore();
   if(state==='title'){titleScreen();portraitHint();return;}
   hud(pseg);drawTouch();
-  if(state==='countdown'){const c=Math.ceil(G.cd);T(String(c),W/2,90,56,'#ffe040','center');T('PRONTI, PEG?',W/2,160,14,'#fff','center');}
+  if(state==='countdown'){const c=Math.ceil(G.cd);T(String(c),W/2,90,56,'#ffe040','center');T('PRONTI?',W/2,160,14,'#fff','center');}
   centerMsg();
   if(state==='pause'){panel(110,90);T('PAUSA',W/2,124,24,'#ffe040','center');T(TOUCH.on?'TOCCA per riprendere':'P riprendi · Q menu',W/2,160,11,'#ccc','center');if(TOUCH.on)T('[ TORNA AL MENU ]',W/2,182,11,'#ffd24a','center');}
   if(state==='gameover'||state==='finish')endScreen();
@@ -846,7 +846,7 @@ function portraitHint(){if(!IS_TOUCH||innerHeight<=innerWidth)return;
 
 // ---------- AUDIO: radio con brani originali + effetti ----------
 const STATIONS=[
- {name:'PEG FM 88.2',bpm:138,lead:'square',prog:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],kick:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],snare:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,1],bass:[0,0,12,0,0,12,0,12],rhythm:[1,0,0,1,0,0,1,0,1,0,1,0,0,1,0,0],arp:true,seed:7},
+ {name:'JUNIPER FM 88.2',bpm:138,lead:'square',prog:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],kick:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],snare:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,1],bass:[0,0,12,0,0,12,0,12],rhythm:[1,0,0,1,0,0,1,0,1,0,1,0,0,1,0,0],arp:true,seed:7},
  {name:'RADIO VOLT 101.5',bpm:112,lead:'sawtooth',prog:[[50,53,57],[46,50,53],[53,57,60],[48,52,55]],kick:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],snare:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],bass:[0,0,0,0,0,0,0,0],rhythm:[1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0],arp:true,pad:true,seed:21},
  {name:'AUTOPILOTA LOUNGE',bpm:96,lead:'triangle',prog:[[48,52,55,59],[45,48,52,55],[50,53,57,60],[43,47,50,53]],kick:[1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0],snare:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],bass:[0,0,7,0,12,0,7,0],rhythm:[1,0,0,1,0,0,1,0,0,0,1,0,1,0,0,0],arp:false,pad:true,seed:3},
 ];
@@ -933,7 +933,7 @@ const SONGS=[
    [5,0,86,2],[5,2,84,2],[5,4,82,4],[5,8,79,8],
    [6,0,80,4],[6,4,77,4],[6,8,80,2],[6,10,84,2],[6,12,82,4],
    [7,0,83,8],[7,8,79,4],[7,12,74,4]]},
- {name:'SALTA, PEG!',song:1,bpm:126,chordType:'stab',leadType:'bell',
+ {name:'SALTA!',song:1,bpm:126,chordType:'stab',leadType:'bell',
   prog:[[62,66,69],[62,67,71],[62,66,71],[61,64,69],[62,66,69],[62,67,71],[61,64,69],[61,64,69]],
   kick:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],snare:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],hat:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
   bass:[-12,null,0,null,-12,null,0,null,-12,null,0,null,-12,null,0,-12],
