@@ -6,25 +6,16 @@ Corsa arcade pseudo-3D in stile anni '90 al volante di una Tesla Model Y Juniper
 
 ## Novità di Juniper Rush 2
 - **Supercharger con la T:** passaci sopra e la batteria torna al 100% in un colpo.
-- **Hall of Fame:** se entri nei primi 5, il gioco ti chiede il nickname e puoi inviare il record con il pulsante **INVIA RECORD**.
+- **Hall of Fame:** se entri nei primi 5, il gioco ti chiede il nickname e il record entra da solo nella classifica di tutti.
 - **Nuova radio:** tre brani originali anni '80 (Countdown Orbitale, Tigre del Sacro Monte, Salta!).
 - Macchie d'olio: si sbanda o si fa testacoda! Lungo la strada, i cartelloni di Varese e provincia.
 
-## Classifica comune (records.json)
-La Hall of Fame mostra i record del file [`records.json`](records.json), uguali per tutti, più quelli fatti sul proprio dispositivo (segnati con `*`).
+## Classifica comune
+Quando entri nei primi 5 e scrivi il nickname, il record viene inviato da solo alla classifica comune (un Modulo Google collegato a un Foglio Google) e dopo pochi secondi compare nella Hall of Fame di tutti. I record segnati con `*` sono ancora in arrivo: il gioco li reinvia appena c'è connessione.
 
-Per aggiungere un record ricevuto con **INVIA RECORD**:
-1. apri [records.json](records.json) su GitHub e clicca la matita ✏️ (*Edit this file*);
-2. incolla la riga del record dentro le parentesi quadre, separando i record con una virgola:
-   ```json
-   {
-     "records": [
-       {"nick":"LUCA","punti":30000,"tappa":4,"data":"07/12/2026"},
-       {"nick":"LORY","punti":25000,"tappa":3,"data":"07/12/2026"}
-     ]
-   }
-   ```
-3. clicca **Commit changes**. Dopo un minuto il record è visibile a tutti.
+Il gioco invia nickname, punti e tappa. Insieme al record invia anche, in un foglio privato visibile solo al proprietario, informazioni generiche sul dispositivo (tipo di dispositivo, sistema operativo, browser, dimensione dello schermo, lingua e fuso orario). Non raccoglie nomi, email, posizione o indirizzo IP.
+
+I vecchi record del file [`records.json`](records.json) restano visibili.
 
 ## Comandi
 - **PC:** frecce/WASD per guidare, SPAZIO boost, P pausa, M musica, R cambia radio. Joypad supportato.
