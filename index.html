@@ -2,7 +2,14 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Juniper Rush">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Juniper Rush 2</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
@@ -13,10 +20,13 @@ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-r
 #nick input{font:bold 22px 'Courier New',monospace;width:11ch;padding:8px;text-transform:uppercase;text-align:center;border:2px solid #fff;background:#000;color:#ffe060;-webkit-user-select:text;user-select:text}
 #share{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);display:none;z-index:4;font:bold 16px 'Courier New',monospace;padding:12px 20px;background:#1a8a3a;color:#fff;border:2px solid #fff;cursor:pointer;min-height:44px}
 #nick button{display:block;margin:12px auto 0;font:bold 16px 'Courier New',monospace;padding:10px 22px;background:#c8102e;color:#fff;border:2px solid #fff;cursor:pointer;min-height:44px}
+#inst{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);display:none;z-index:4;font:bold 13px 'Courier New',monospace;background:#0a0a24ee;color:#fff;border:2px solid #ffd000;padding:8px 34px 8px 12px;max-width:92vw;line-height:1.35}
+#inst b{color:#ffd24a}#inst button{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font:bold 18px sans-serif;min-width:30px;min-height:30px;cursor:pointer}
 </style>
 </head>
 <body>
 <canvas id="c" width="640" height="360"></canvas>
+<div id="inst">📲 <b>Installa come app:</b> tocca <b>Condividi</b> <span style="font-size:15px">⎙</span> e poi <b>Aggiungi alla schermata Home</b><button type="button" aria-label="Chiudi">✕</button></div>
 <button id="share" type="button">📤 INVIA RECORD</button>
 <div id="nick"><form autocomplete="off"><h2>HALL OF FAME!</h2><p id="nickinfo"></p><label for="nickin">Il tuo nickname:</label><br><input id="nickin" maxlength="10" autocapitalize="characters" spellcheck="false"><button type="submit">SALVA</button></form></div>
 <script>
@@ -517,6 +527,14 @@ nickEl.querySelector('form').addEventListener('submit',e=>{e.preventDefault();
   try{localStorage.setItem('juniperRush2Nick',n);}catch(_){}
   G.hofRank=HOF.add(n,Math.floor(score),stageDepth+1);G.needName=false;nickEl.style.display='none';nickIn.blur();G.endT=1;AU.pickup();});
 const shareBtn=document.getElementById('share');
+// Suggerimento di installazione: solo su iPhone/iPad in Safari, se il gioco non è già installato
+const instEl=document.getElementById('inst');
+const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const IS_APP=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+let SHOW_INST=IS_IOS&&!IS_APP;try{if(localStorage.getItem('juniperRushInstNo'))SHOW_INST=false;}catch(_){}
+instEl.addEventListener('pointerdown',e=>e.stopPropagation());
+instEl.querySelector('button').addEventListener('click',()=>{SHOW_INST=false;try{localStorage.setItem('juniperRushInstNo','1');}catch(_){}});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&/github.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 shareBtn.addEventListener('pointerdown',e=>e.stopPropagation());
 shareBtn.addEventListener('click',()=>{const e=G.lastEntry;if(!e)return;
   const line=JSON.stringify({nick:e.n,punti:e.s,tappa:e.st,data:e.d});
@@ -667,7 +685,7 @@ function update(dt){
   }
   if(state==='countdown'){G.cd-=dt;const c=Math.ceil(G.cd);if(c<G.lastCd&&c>0){G.lastCd=c;AU.beep(false);}
     if(G.cd<=0){state='play';msg('VIA!','',1);AU.beep(true);G.radioT=3;}}
-  shareBtn.style.display='none';
+  shareBtn.style.display='none';instEl.style.display=state==='title'&&SHOW_INST?'block':'none';
   if(state==='gameover'||state==='finish'){G.endT+=dt;if(G.needName&&!G.nickShown&&G.endT>1.3)showNick();}
   // bivio / traguardo
   if(nextChoices&&position+PLAYERZ>=forkIdx*SEG)chooseFork();

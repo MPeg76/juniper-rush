@@ -17,6 +17,13 @@ Il gioco invia nickname, punti e tappa. Insieme al record invia anche, in un fog
 
 I vecchi record del file [`records.json`](records.json) restano visibili.
 
+## Installarlo come app su iPhone
+1. apri il link del gioco in **Safari**;
+2. tocca **Condividi** (il quadrato con la freccia in su);
+3. scegli **Aggiungi alla schermata Home** e poi **Aggiungi**.
+
+Compare l'icona di Juniper Rush: il gioco si apre a schermo intero e funziona anche senza connessione (la classifica si aggiorna quando torna la rete).
+
 ## Comandi
 - **PC:** frecce/WASD per guidare, SPAZIO boost, P pausa, M musica, R cambia radio. Joypad supportato.
 - **iPhone/tablet:** in orizzontale; ◄ ► a sinistra, FRENO e BOOST a destra, accelera da sola.
