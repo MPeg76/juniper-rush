@@ -493,7 +493,7 @@ function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.lengt
   if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
   else if(c==='"')q=true;else if(c===','){row.push(f);f='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}else f+=c;}
   if(f!==''||row.length){row.push(f);rows.push(row);}return rows;}
-function hofEntry(n,s,st,d){return{n:String(n||'?').toUpperCase().replace(/[^A-Z0-9À-Ü _.-]/g,'').trim().slice(0,10)||'?',s:Math.max(0,Math.min(9999999,Math.floor(+s||0))),st:clamp(Math.floor(+st||1),1,5),d:String(d||'').slice(0,10),sh:1};}
+function hofEntry(n,s,st,d){return{n:String(n||'?').toUpperCase().replace(/[^A-Z0-9À-Ü _.-]/g,'').trim().slice(0,10)||'?',s:Math.max(0,Math.min(9999999,Math.floor(+s||0))),st:clamp(Math.floor(+st||1),1,8),d:String(d||'').slice(0,10),sh:1};}
 const HOF={key:'juniperRush2Hof',local:[],shared:[],sheet:[],list:[],
   load(){try{this.local=JSON.parse(localStorage.getItem(this.key)||'[]');}catch(e){this.local=[];}this.merge();
     // vecchi record inseriti a mano in records.json
