@@ -1,7 +1,7 @@
 // Juniper Rush 2: permette di giocare anche senza connessione.
 // Pagina e file del gioco: prima la rete (così gli aggiornamenti arrivano subito), poi la copia salvata.
 // Le richieste verso altri siti (classifica Google) non passano dalla cache.
-const CACHE = 'juniper-rush-v1';
+const CACHE = 'juniper-rush-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
